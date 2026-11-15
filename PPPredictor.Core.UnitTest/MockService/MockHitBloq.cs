@@ -14,7 +14,7 @@ namespace PPPredictor.Core.UnitTest.MockService
             });
         }
 
-        public Task<HitBloqDataTypes.HitBloqMapPoolDetails> GetHitBloqMapPoolDetails(string poolIdent, int page)
+        public virtual Task<HitBloqDataTypes.HitBloqMapPoolDetails> GetHitBloqMapPoolDetails(string poolIdent, int page)
         {
             return Task.FromResult(new HitBloqDataTypes.HitBloqMapPoolDetails
             {

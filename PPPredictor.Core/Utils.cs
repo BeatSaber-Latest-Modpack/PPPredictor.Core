@@ -33,7 +33,7 @@ namespace PPPredictor.Core
 
     public class NetworkUtil
     {
-        internal static async System.Threading.Tasks.Task<T> GetDataAsync<T>(HttpClient client, Leaderboard leaderboard, string callingMethod, string requestUrl) where T : new()
+        internal static async System.Threading.Tasks.Task<T> GetDataAsync<T>(HttpClient client, Leaderboard leaderboard, string callingMethod, string requestUrl, bool doThrow = false) where T : new()
         {
             try
             {
@@ -47,11 +47,13 @@ namespace PPPredictor.Core
                 else
                 {
                     Logging.ErrorPrint($"Error in {leaderboard}Network {callingMethod}: {response?.StatusCode} {response?.ReasonPhrase} for {requestUrl}");
+                    if (doThrow) throw new Exception($"Error in {leaderboard}Network {callingMethod}: {response?.StatusCode} {response?.ReasonPhrase} for {requestUrl}");
                 }
             }
             catch (Exception ex)
             {
                 Logging.ErrorPrint($"Error in {leaderboard}Network {callingMethod}: {ex.Message} for {requestUrl}");
+                if (doThrow) throw;
             }
             return new T();
         }

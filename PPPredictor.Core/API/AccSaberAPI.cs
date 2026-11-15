@@ -80,7 +80,7 @@ namespace PPPredictor.Core.API
             int page = 0;
             while (true)
             {
-                var currentPage = await NetworkUtil.GetDataAsync<AccSaberMapPage>(client, DataType.Enums.Leaderboard.AccSaber, "GetRankedMapsInternal", $"/v1/maps?categoryId={mapPoolId}&page={page}&size={RankedMapsPageSize}&sort=createdAt,desc");
+                var currentPage = await NetworkUtil.GetDataAsync<AccSaberMapPage>(client, DataType.Enums.Leaderboard.AccSaber, "GetRankedMapsInternal", $"/v1/maps?categoryId={mapPoolId}&page={page}&size={RankedMapsPageSize}&sort=createdAt,desc", true);
                 if (currentPage?.content == null || currentPage.content.Count == 0)
                 {
                     break;

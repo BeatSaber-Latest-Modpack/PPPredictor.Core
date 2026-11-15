@@ -34,7 +34,7 @@ namespace PPPredictor.Core.API
 
         public async Task<HitBloqUserId> GetHitBloqUserIdByUserId(string id)
         {
-            return await NetworkUtil.GetDataAsync<HitBloqUserId>(client, DataType.Enums.Leaderboard.HitBloq, "GetHitBloqUserIdByUserId", $"api/tools/ss_to_hitbloq/{id}");
+            return await NetworkUtil.GetDataAsync<HitBloqUserId>(client, DataType.Enums.Leaderboard.HitBloq, "GetHitBloqUserIdByUserId", $"api/tools/ss_to_hitbloq/{id}", true);
         }
 
         public async Task<List<HitBloqMapPool>> GetHitBloqMapPools()
@@ -44,12 +44,12 @@ namespace PPPredictor.Core.API
 
         public async Task<HitBloqMapPoolDetails> GetHitBloqMapPoolDetails(string poolIdent, int page)
         {
-            return await NetworkUtil.GetDataAsync<HitBloqMapPoolDetails>(client, DataType.Enums.Leaderboard.HitBloq, "GetHitBloqMapPoolDetails", $"api/ranked_list/{poolIdent}/{page}");
+            return await NetworkUtil.GetDataAsync<HitBloqMapPoolDetails>(client, DataType.Enums.Leaderboard.HitBloq, "GetHitBloqMapPoolDetails", $"api/ranked_list/{poolIdent}/{page}", true);
         }
 
         public async Task<HitBloqUser> GetHitBloqUserByPool(long userId, string poolIdent)
         {
-            return await NetworkUtil.GetDataAsync<HitBloqUser>(client, DataType.Enums.Leaderboard.HitBloq, "GetHitBloqUserByPool", $"api/player_rank/{poolIdent}/{userId}");
+            return await NetworkUtil.GetDataAsync<HitBloqUser>(client, DataType.Enums.Leaderboard.HitBloq, "GetHitBloqUserByPool", $"api/player_rank/{poolIdent}/{userId}", true);
         }
 
         public async Task<List<HitBloqScores>> GetRecentScores(string userId, string poolId, int page)

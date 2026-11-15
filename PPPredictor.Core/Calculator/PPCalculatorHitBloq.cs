@@ -186,6 +186,7 @@ namespace PPPredictor.Core.Calculator
             if (!_dctMapPool.ContainsKey(defaultMapPool.Id))  _dctMapPool.Add(defaultMapPool.Id, defaultMapPool);
             List<HitBloqMapPool> hbMapPool = await hitbloqapi.GetHitBloqMapPools();
             string customUserId = await UpdateUserId();
+            if (customUserId == null) return;
             //check if this map pool is already in list
             foreach (HitBloqMapPool newMapPool in hbMapPool)
             {
@@ -219,16 +220,26 @@ namespace PPPredictor.Core.Calculator
             }
         }
 
-        override internal async Task InternalUpdateMapPoolDetails(PPPMapPool mapPool)
+        override internal async Task<bool> InternalUpdateMapPoolDetails(PPPMapPool mapPool)
         {
-            if (mapPool.MapPoolType != MapPoolType.Default) //Filter out default 
+            try
             {
-                HitBloqMapPoolDetails mapPoolDetails = await this.hitbloqapi.GetHitBloqMapPoolDetails(mapPool.Id, 0);
-                mapPool.WeightingInfo = new PPPWeightingInfo(mapPoolDetails.accumulation_constant);
-                if(mapPoolDetails.cr_curve != null)
+                if (mapPool.MapPoolType != MapPoolType.Default) //Filter out default 
                 {
-                    mapPool.Curve = new CustomPPPCurve(mapPoolDetails.cr_curve);
+                    HitBloqMapPoolDetails mapPoolDetails = await this.hitbloqapi.GetHitBloqMapPoolDetails(mapPool.Id, 0);
+                    PPPWeightingInfo PPPWeightingInfo  = new PPPWeightingInfo(mapPoolDetails.accumulation_constant);
+                    if(mapPoolDetails.cr_curve != null)
+                    {
+                        mapPool.Curve = new CustomPPPCurve(mapPoolDetails.cr_curve);
+                    }
+                    mapPool.WeightingInfo = PPPWeightingInfo;
                 }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Logging.ErrorPrint($"PPCalculatorHitBloq UpdateMapPoolDetails Error: {ex.Message}");
+                return false;
             }
         }
 

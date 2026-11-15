@@ -32,7 +32,7 @@ internal class MockAccSaber : IAccSaberAPI
         });
     }
 
-    public Task<List<AccSaberMap>> GetRankedMaps(string mapPoolId)
+    public virtual Task<List<AccSaberMap>> GetRankedMaps(string mapPoolId)
     {
         return Task.FromResult(new List<AccSaberMap>
         {

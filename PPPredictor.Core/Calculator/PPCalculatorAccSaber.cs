@@ -133,26 +133,31 @@ namespace PPPredictor.Core.Calculator
             return $"{hash}_SOLO{beatmapKey.serializedName}_{ParsingUtil.ParseDifficultyNameToInt(beatmapKey.difficulty.ToString())}".ToUpper();
         }
 
-        internal override async Task InternalUpdateMapPoolDetails(PPPMapPool mapPool)
+        internal override async Task<bool> InternalUpdateMapPoolDetails(PPPMapPool mapPool)
         {
-            if (!IsPlayerFound(mapPool)) return;
+            if (!IsPlayerFound(mapPool)) return false;
             try
             {
-                if (mapPool.Id == unsetPoolId) return;
-                mapPool.LsLeaderboadInfo.Clear();
+                if (mapPool.Id == unsetPoolId) return false;
+                
                 List<AccSaberMap> rankedMaps = await this.accSaberApi.GetRankedMaps(mapPool.Id);
 
                 List<AccSaberRankedMap> rankedSongs = FlattenRankedMaps(rankedMaps, mapPool.Id);
+                List<ShortScore> lsScores = new List<ShortScore>();
                 foreach (AccSaberRankedMap song in rankedSongs)
                 {
-                    mapPool.LsLeaderboadInfo.Add(new ShortScore(CreateSeachString(song.songHash, "SoloStandard", (int)ParsingUtil.ParseDifficultyNameToInt(song.difficulty)), new PPPStarRating(song.complexity), DateTime.Now, song.categoryId));
+                    lsScores.Add(new ShortScore(CreateSeachString(song.songHash, "SoloStandard", (int)ParsingUtil.ParseDifficultyNameToInt(song.difficulty)), new PPPStarRating(song.complexity), DateTime.Now, song.categoryId));
                 }
                 await GetPlayerScores(mapPool, 10, _leaderboardInfo.LargePageSize, false);
+                mapPool.LsLeaderboadInfo.Clear();
+                mapPool.LsLeaderboadInfo.AddRange(lsScores);
             }
             catch (Exception ex)
             {
                 Logging.ErrorPrint($"PPCalculatorAccSaber UpdateMapPoolDetails Error: {ex.Message}");
+                return false;
             }
+            return true;
         }
         public override async Task UpdateAvailableMapPools()
         {

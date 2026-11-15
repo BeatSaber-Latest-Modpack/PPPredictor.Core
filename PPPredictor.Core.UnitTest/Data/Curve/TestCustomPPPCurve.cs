@@ -1,5 +1,7 @@
-﻿using PPPredictor.Core.DataType;
+﻿using Newtonsoft.Json;
+using PPPredictor.Core.DataType;
 using PPPredictor.Core.DataType.Curve;
+using PPPredictor.Core.DataType.MapPool;
 using static PPPredictor.Core.DataType.Enums;
 using static PPPredictor.Core.DataType.LeaderBoard.HitBloqDataTypes;
 
@@ -146,6 +148,43 @@ namespace UnitTests.Data.Curve
             info = curve.ToCurveInfo();
             Assert.IsNotNull(info);
             Assert.AreEqual(info.CurveType, CurveType.AccSaber);
+        }
+
+        [TestMethod]
+        public void AccSaberCurveSurvivesMapPoolJsonRoundTrip()
+        {
+            var points = new List<(double, double)>
+            {
+                (1, 1),
+                (0.98, 0.45),
+                (0.9, 0.2),
+                (0, 0)
+            };
+            var original = new CustomPPPCurve(points, CurveType.AccSaber, 61, starOffest: 18);
+            var pool = new PPPMapPool { Curve = original };
+            string json = JsonConvert.SerializeObject(pool, new JsonSerializerSettings
+            {
+                NullValueHandling = NullValueHandling.Ignore,
+                DefaultValueHandling = DefaultValueHandling.Ignore
+            });
+
+            PPPMapPool restored = JsonConvert.DeserializeObject<PPPMapPool>(json)!;
+            Assert.IsNotNull(restored);
+            CurveInfo info = restored.Curve.ToCurveInfo();
+            Assert.AreEqual(CurveType.AccSaber, info.CurveType);
+            CollectionAssert.AreEqual(points, info.ArrPPCurve);
+            Assert.AreNotSame(points, info.ArrPPCurve);
+            Assert.AreEqual(61d, info.BasePPMultiplier);
+            Assert.AreEqual(18d, info.StarOffest);
+
+            var map = new PPPBeatMapInfo(new PPPBeatMapInfo(), new PPPStarRating(7.4));
+            foreach (double accuracy in new[] { 0d, 90d, 95d, 98d, 99d, 100d })
+            {
+                Assert.AreEqual(original.CalculatePPatPercentage(map, accuracy, false, false),
+                    restored.Curve.CalculatePPatPercentage(map, accuracy, false, false), 0.000001,
+                    $"AP changed after saving/loading at {accuracy}% accuracy.");
+            }
+            Assert.AreEqual(1549.4, restored.Curve.CalculateMaxPP(map), 0.000001);
         }
 
         [TestMethod]

@@ -171,7 +171,7 @@ namespace PPPredictor.Core.DataType.Curve
                 case CurveType.Basic:
                     return new CurveInfo(CurveType.Basic, this.arrPPCurve, this.basePPMultiplier, this.baseline, this.exponential, this.cutoff);
                 case CurveType.AccSaber:
-                    return new CurveInfo(CurveType.AccSaber);
+                    return new CurveInfo(CurveType.AccSaber, this.arrPPCurve, this.basePPMultiplier, this.starOffest);
                 default:
                     return new CurveInfo(CurveType.Linear, this.arrPPCurve, this.basePPMultiplier);
             }            

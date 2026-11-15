@@ -293,20 +293,32 @@ namespace PPPredictor.Core.Calculator
             }
         }
 
-        internal override async Task InternalUpdateMapPoolDetails(PPPMapPool mapPool)
+        internal override async Task<bool> InternalUpdateMapPoolDetails(PPPMapPool mapPool)
         {
-            if (mapPool.MapPoolType != MapPoolType.Default)
+            try
             {
-                mapPool.LsLeaderboadInfo.Clear();
-                BeatLeaderPlayListSongList lsPlayList = await this.beatleaderapi.GetSongsInPlaylistById(long.Parse(mapPool.PlayListId));
-                foreach (BeatLeaderSong song in lsPlayList.data)
+                if (mapPool.MapPoolType != MapPoolType.Default)
                 {
-                    foreach (BeatLeaderDifficulty diff in song.difficulties)
+                    
+                    BeatLeaderPlayListSongList lsPlayList = await this.beatleaderapi.GetSongsInPlaylistById(long.Parse(mapPool.PlayListId));
+                    List<ShortScore> lsShortScore = new List<ShortScore>();
+                    foreach (BeatLeaderSong song in lsPlayList.data)
                     {
-                        string searchString = CreateSeachString(song.hash, "SOLO" + diff.modeName, diff.value);
-                        mapPool.LsLeaderboadInfo.Add(new ShortScore(searchString, true));
+                        foreach (BeatLeaderDifficulty diff in song.difficulties)
+                        {
+                            string searchString = CreateSeachString(song.hash, "SOLO" + diff.modeName, diff.value);
+                            lsShortScore.Add(new ShortScore(searchString, true));
+                        }
                     }
+                    mapPool.LsLeaderboadInfo.Clear();
+                    mapPool.LsLeaderboadInfo.AddRange(lsShortScore);
                 }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Logging.ErrorPrint($"PPCalculatorBeatLeader UpdateMapPoolDetails Error: {ex.Message}");
+                return false;
             }
         }
 

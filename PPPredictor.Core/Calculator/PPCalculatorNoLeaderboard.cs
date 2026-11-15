@@ -47,9 +47,9 @@ namespace PPPredictor.Core.Calculator
             return $"{hash}_{beatmapKey.difficulty}";
         }
 
-        internal override Task InternalUpdateMapPoolDetails(PPPMapPool mapPool)
+        internal override Task<bool> InternalUpdateMapPoolDetails(PPPMapPool mapPool)
         {
-            return Task.CompletedTask;
+            return Task.FromResult(true);
         }
 
         internal override Task<PPPBeatMapInfo> ApplyModifiersToBeatmapInfo(PPPBeatMapInfo beatMapInfo, PPPMapPool mapPool, DataType.BeatSaberEncapsulation.GameplayModifiers gameplayModifiers, bool levelFailed = false, bool levelPaused = false)

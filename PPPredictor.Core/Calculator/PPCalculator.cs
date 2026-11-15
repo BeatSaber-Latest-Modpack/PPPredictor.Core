@@ -454,8 +454,10 @@ namespace PPPredictor.Core.Calculator
         internal async Task UpdateMapPoolDetails(PPPMapPool mapPool){
             if (mapPool.DtUtcLastRefresh < DateTime.UtcNow.AddDays(-1))
             {
-                await InternalUpdateMapPoolDetails(mapPool);
-                mapPool.DtUtcLastRefresh = DateTime.UtcNow;
+                if (await InternalUpdateMapPoolDetails(mapPool))
+                {
+                    mapPool.DtUtcLastRefresh = DateTime.UtcNow;   
+                }
             }
         }
 
@@ -475,7 +477,7 @@ namespace PPPredictor.Core.Calculator
 
         public abstract string CreateSeachString(string hash, DataType.BeatSaberEncapsulation.BeatmapKey beatmapKey);
 
-        internal abstract Task InternalUpdateMapPoolDetails(PPPMapPool mapPool);
+        internal abstract Task<bool> InternalUpdateMapPoolDetails(PPPMapPool mapPool);
 
         public abstract Task UpdateAvailableMapPools();
         internal abstract bool IsScoreSetOnCurrentMapPool(PPPMapPool mapPool, PPPScoreSetData score);

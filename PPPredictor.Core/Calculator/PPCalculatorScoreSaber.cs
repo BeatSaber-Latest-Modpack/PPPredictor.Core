@@ -108,9 +108,9 @@ namespace PPPredictor.Core.Calculator
         {
             return $"{hash}_{ParsingUtil.ParseDifficultyNameToInt(beatmapKey.difficulty.ToString())}";
         }
-        internal override Task InternalUpdateMapPoolDetails(PPPMapPool mapPool)
+        internal override Task<bool> InternalUpdateMapPoolDetails(PPPMapPool mapPool)
         {
-            return Task.CompletedTask;
+            return Task.FromResult(true);
         }
 
         internal override bool IsScoreSetOnCurrentMapPool(PPPMapPool mapPool, PPPScoreSetData score)

@@ -112,7 +112,7 @@ namespace PPPredictor.Core.UnitTest.MockService
             });
         }
 
-        public Task<BeatLeaderDataTypes.BeatLeaderPlayListSongList> GetSongsInPlaylistById(long playListId)
+        public virtual Task<BeatLeaderDataTypes.BeatLeaderPlayListSongList> GetSongsInPlaylistById(long playListId)
         {
             return Task.FromResult(new BeatLeaderDataTypes.BeatLeaderPlayListSongList
             {

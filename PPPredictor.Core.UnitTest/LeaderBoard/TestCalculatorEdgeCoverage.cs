@@ -83,11 +83,14 @@ namespace PPPredictor.Core.UnitTest.LeaderBoard
 
             PPPMapPool defaultPool = ci.GetSaveData()[Leaderboard.HitBloq.ToString()].DctMapPool["-1"];
             PPPPlayer previousPlayer = defaultPool.CurrentPlayer;
+            PPPPlayer previousSession = defaultPool.SessionPlayer;
+            DateTime previousReset = defaultPool.LastSessionReset;
             DateTime previousFetch = defaultPool.LastPlayerFetch;
             (PPPPlayer sessionPlayer, PPPPlayer currentPlayer) = await ci.UpdatePlayer(Leaderboard.HitBloq, "-1", true, false);
-            Assert.AreSame(previousPlayer, sessionPlayer);
+            Assert.AreSame(previousSession, sessionPlayer);
             Assert.AreSame(previousPlayer, currentPlayer);
             Assert.AreEqual(previousFetch, defaultPool.LastPlayerFetch);
+            Assert.AreEqual(previousReset, defaultPool.LastSessionReset);
             await ci.GetPlayerScores(Leaderboard.HitBloq, "-1", 10, 100, true);
 
             CalculatorInstance invalidSort = await CreateCalculator(new Settings(false, false, true, false, "123", PPGainCalculationType.Raw, (MapPoolSorting)999, 7, 12));
@@ -141,11 +144,14 @@ namespace PPPredictor.Core.UnitTest.LeaderBoard
 
             PPPMapPool defaultPool = ci.GetSaveData()[Leaderboard.AccSaber.ToString()].DctMapPool["-1"];
             PPPPlayer previousPlayer = defaultPool.CurrentPlayer;
+            PPPPlayer previousSession = defaultPool.SessionPlayer;
+            DateTime previousReset = defaultPool.LastSessionReset;
             DateTime previousFetch = defaultPool.LastPlayerFetch;
             (PPPPlayer sessionPlayer, PPPPlayer currentPlayer) = await ci.UpdatePlayer(Leaderboard.AccSaber, "-1", true, false);
-            Assert.AreSame(previousPlayer, sessionPlayer);
+            Assert.AreSame(previousSession, sessionPlayer);
             Assert.AreSame(previousPlayer, currentPlayer);
             Assert.AreEqual(previousFetch, defaultPool.LastPlayerFetch);
+            Assert.AreEqual(previousReset, defaultPool.LastSessionReset);
             await ci.GetPlayerScores(Leaderboard.AccSaber, "-1", 10, 100, true);
 
             Assert.AreEqual(0, ci.GetPlayerScorePPGain(Leaderboard.AccSaber, "overall", "MISSING_SOLOSTANDARD_9", 123).PpTotal);

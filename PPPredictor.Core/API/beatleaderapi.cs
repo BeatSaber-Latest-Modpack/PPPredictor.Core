@@ -75,7 +75,7 @@ namespace PPPredictor.Core.API
 
         public async Task<BeatLeaderPlayListSongList> GetSongsInPlaylistById(long playListId)
         {
-            return await NetworkUtil.GetDataAsync<BeatLeaderPlayListSongList>(client, DataType.Enums.Leaderboard.BeatLeader, "GetSongsInPlaylistById", $"maps?playlistIds={playListId}&count=250");
+            return await NetworkUtil.GetDataAsync<BeatLeaderPlayListSongList>(client, DataType.Enums.Leaderboard.BeatLeader, "GetSongsInPlaylistById", $"maps?playlistIds={playListId}&count=250", true);
         }
     }
 }

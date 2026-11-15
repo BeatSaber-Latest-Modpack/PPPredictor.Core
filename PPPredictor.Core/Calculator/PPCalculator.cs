@@ -89,6 +89,10 @@ namespace PPPredictor.Core.Calculator
                     player = newPlayer;
                     mapPool.LastPlayerFetch = DateTime.Now;
                 }
+                else
+                {
+                    return (mapPool.SessionPlayer, mapPool.CurrentPlayer);
+                }
             }
             mapPool.CurrentPlayer = player;
             if (doResetSession || mapPool.SessionPlayer == null || NeedsResetSession(mapPool))
@@ -103,8 +107,7 @@ namespace PPPredictor.Core.Calculator
         {
             return
                 _settings.ResetSessionHours > 0
-                && ((DateTime.Now - mapPool.LastSessionReset).TotalHours > _settings.ResetSessionHours
-                || (DateTime.Now - mapPool.LastSessionReset).TotalMinutes < 1); //Parallel reset of multiple scoreboards
+                && ((DateTime.Now - mapPool.LastSessionReset).TotalHours > _settings.ResetSessionHours);
         }
 
         internal async Task<PPPPlayer> GetProfile(PPPMapPool mapPool)

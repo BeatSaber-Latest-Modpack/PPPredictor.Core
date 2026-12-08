@@ -35,6 +35,8 @@ namespace PPPredictor.Core.DataType.Curve
                             if (beatMapInfo.ModifiedStarRating.Multiplier == 0) return 0;
                             return CalculateMultiplierAtPercentage(percentage);
                         case LeaderboardContext.BeatLeaderSCPM:
+                        case LeaderboardContext.BeatLeaderBFS:
+                        case LeaderboardContext.BeatLeaderBSF:
                             if (beatMapInfo.ModifiedStarRating.Multiplier == 0) return 0;
                             return CalculateMultiplierAtPercentage(percentage);
                         default:

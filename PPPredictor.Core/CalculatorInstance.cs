@@ -202,6 +202,15 @@ namespace PPPredictor.Core
             );
         }
 
+        /// <summary>
+        /// True when scores for this map pool were already downloaded, so a refresh only has to fetch new ones.
+        /// </summary>
+        public bool HasCachedScores(Leaderboard leaderBoard, string mapPoolId)
+        {
+            (PPCalculator calculator, PPPMapPool mapPool) = GetCalculatorAndMapPool(leaderBoard, mapPoolId);
+            return mapPool?.LsScores?.Count > 0;
+        }
+
         public Dictionary<string, LeaderboardData> GetSaveData()
         {
             Dictionary<string, LeaderboardData> dctLeaderboardData = new Dictionary<string, LeaderboardData>();

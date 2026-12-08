@@ -117,7 +117,7 @@ namespace PPPredictor.Core.UnitTest.LeaderBoard
             };
             CalculatorInstance ci = await CreateCalculator(new Settings(false, true, false, false, "123", PPGainCalculationType.Raw, MapPoolSorting.Alphabetical, 7, 12), savedData);
 
-            Assert.AreEqual(6, ci.GetMapPools(Leaderboard.BeatLeader).Count);
+            Assert.AreEqual(8, ci.GetMapPools(Leaderboard.BeatLeader).Count); // 7 contexts + 1 event
             Assert.IsNotNull(ci.FindPoolWithPlayListId(Leaderboard.BeatLeader, "654"));
 
             PPPBeatMapInfo mapInfo = await ci.GetBeatMapInfoAsync(Leaderboard.BeatLeader, "-1", MapInfo("BLHASH", BeatMapDifficulty.ExpertPlus, 0), new GameplayModifiers());
@@ -130,6 +130,9 @@ namespace PPPredictor.Core.UnitTest.LeaderBoard
             Assert.IsTrue(ci.GetStarDisplayForCalculator(Leaderboard.BeatLeader, "-1", modifiedInfo).Contains("4.17"));
             Assert.IsFalse(ci.IsScoreSetOnCurrentMapPool(Leaderboard.BeatLeader, "-2", new PPPScoreSetData { context = 2 }));
             Assert.IsTrue(ci.IsScoreSetOnCurrentMapPool(Leaderboard.BeatLeader, "-2", new PPPScoreSetData { context = 4 }));
+            Assert.IsTrue(ci.IsScoreSetOnCurrentMapPool(Leaderboard.BeatLeader, "-6", new PPPScoreSetData { context = 32768 }));
+            Assert.IsFalse(ci.IsScoreSetOnCurrentMapPool(Leaderboard.BeatLeader, "-6", new PPPScoreSetData { context = 65536 }));
+            Assert.IsTrue(ci.IsScoreSetOnCurrentMapPool(Leaderboard.BeatLeader, "-7", new PPPScoreSetData { context = 65536 }));
 
             await ci.GetPlayerScores(Leaderboard.BeatLeader, "-1", 10, 100, true);
             Assert.AreEqual(450, ci.GetPersonalBest(Leaderboard.BeatLeader, "-1", "BLHASH_SOLOSTANDARD_9"));

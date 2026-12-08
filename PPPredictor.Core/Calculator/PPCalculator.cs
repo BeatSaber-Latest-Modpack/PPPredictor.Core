@@ -149,6 +149,7 @@ namespace PPPredictor.Core.Calculator
                     hasNoScores = mapPool.LsScores.Count == 0;
                     if (_leaderboardInfo.HasGetAllScoresFunctionality && (!_leaderboardInfo.HasGetRecentScoresFunctionality || hasNoScores))
                     {
+                        if (hasNoScores) Logging.LoadingStatusPrint(_leaderboardInfo.Leaderboard, $"First load: downloading your {_leaderboardInfo.LeaderboardName} scores. This can take a few minutes.");
                         playerscores = await GetAllScores(userId, mapPool);
                         hasMoreData = false;
                     }
@@ -157,6 +158,11 @@ namespace PPPredictor.Core.Calculator
                         if (playerscores.Page * playerscores.ItemsPerPage >= playerscores.Total || fetchOnePage)
                         {
                             hasMoreData = false;
+                        }
+                        if (hasNoScores && !fetchOnePage && playerscores.Total > 0)
+                        {
+                            double downloaded = Math.Min(playerscores.Page * playerscores.ItemsPerPage, playerscores.Total);
+                            Logging.LoadingStatusPrint(_leaderboardInfo.Leaderboard, $"First load: downloading your {_leaderboardInfo.LeaderboardName} scores ({downloaded:N0} / {playerscores.Total:N0}). This can take a few minutes.");
                         }
                     }
                     foreach (PPPScore scores in playerscores.LsPPPScore)

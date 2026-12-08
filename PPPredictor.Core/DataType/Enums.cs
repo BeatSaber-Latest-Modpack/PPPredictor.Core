@@ -29,7 +29,9 @@
             BeatLeaderNoModifiers,
             BeatLeaderNoPauses,
             BeatLeaderGolf,
-            BeatLeaderSCPM
+            BeatLeaderSCPM,
+            BeatLeaderBFS,
+            BeatLeaderBSF
         }
 
         public enum MapPoolType

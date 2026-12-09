@@ -46,7 +46,11 @@ namespace PPPredictor.Core
                 }
                 else
                 {
-                    Logging.ErrorPrint($"Error in {leaderboard}Network {callingMethod}: {response?.StatusCode} {response?.ReasonPhrase} for {requestUrl}");
+                    // 404 is the normal answer for a map the leaderboard doesn't know (unranked/unuploaded customs), not an error.
+                    if (response?.StatusCode == System.Net.HttpStatusCode.NotFound)
+                        Logging.DebugNetworkPrint($"{leaderboard}Network {callingMethod}: not found for {requestUrl}", leaderboard);
+                    else
+                        Logging.ErrorPrint($"Error in {leaderboard}Network {callingMethod}: {response?.StatusCode} {response?.ReasonPhrase} for {requestUrl}");
                     if (doThrow) throw new Exception($"Error in {leaderboard}Network {callingMethod}: {response?.StatusCode} {response?.ReasonPhrase} for {requestUrl}");
                 }
             }

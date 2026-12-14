@@ -46,7 +46,10 @@ namespace PPPredictor.Core
                 }
                 else
                 {
-                    Logging.ErrorPrint($"Error in {leaderboard}Network {callingMethod}: {response?.StatusCode} {response?.ReasonPhrase} for {requestUrl}");
+                    if (response?.StatusCode == System.Net.HttpStatusCode.NotFound)
+                        Logging.DebugNetworkPrint($"{leaderboard}Network {callingMethod}: not found for {requestUrl}", leaderboard);
+                    else
+                        Logging.ErrorPrint($"Error in {leaderboard}Network {callingMethod}: {response?.StatusCode} {response?.ReasonPhrase} for {requestUrl}");
                     if (doThrow) throw new Exception($"Error in {leaderboard}Network {callingMethod}: {response?.StatusCode} {response?.ReasonPhrase} for {requestUrl}");
                 }
             }

@@ -65,8 +65,9 @@ namespace PPPredictor.Core.Calculator
                         HitBloqLeaderboardInfo leaderboardInfo = await hitbloqapi.GetLeaderBoardInfo(searchString);
                         if (leaderboardInfo != null)
                         {
-                            leaderboardInfo.star_rating.TryGetValue(mapPool.Id, out var stars);
-                            mapPool.LsLeaderboadInfo.Add(new ShortScore(searchString, new PPPStarRating(stars), DateTime.Now));
+                            double stars = 0;
+                            leaderboardInfo.star_rating?.TryGetValue(mapPool.Id, out stars);
+                            mapPool.LsLeaderboadInfo?.Add(new ShortScore(searchString, new PPPStarRating(stars), DateTime.Now));
                             return new PPPBeatMapInfo(beatMapInfo, new PPPStarRating(stars));
                         }
                     }

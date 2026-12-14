@@ -173,7 +173,7 @@ namespace PPPredictor.Core.Calculator
             try
             {
                 if(!pppStarRating.IsRanked()) return pppStarRating;
-                string modifierString = String.Join(",", ParseModifiers(gameplayModifiers).Where(x => x != "NF"));
+                string modifierString = GenerateModifierString(ParseModifiers(gameplayModifiers));
                 if (pppStarRating.DctCurves.TryGetValue(modifierString, out CurveInfo curve))
                 {
                     if (curve.LastUpdated > DateTime.Now.AddDays(_settings.RefetchMapInfoAfterDays))
@@ -210,7 +210,7 @@ namespace PPPredictor.Core.Calculator
                 
                 List<string> lsModifiers = ParseModifiers(gameplayModifiers);
                 double multiplier = GenerateModifierMultiplier(lsModifiers, beatMapInfo, mapPool, levelFailed, levelPaused, beatMapInfo.BaseStarRating.ModifiersRating != null);
-                beatMapInfo.Modifiers = GenerateModifierString(lsModifiers, mapPool);
+                beatMapInfo.Modifiers = GenerateModifierString(lsModifiers);
                 beatMapInfo.ModifiedStarRating = new PPPStarRating(multiplier, 
                     accRating, passRating, techRating, predictedAcc,
                     beatMapInfo.BaseStarRating.Mode, beatMapInfo.BaseStarRating.Value, beatMapInfo.BaseStarRating.SongId, beatMapInfo.BaseStarRating.DctCurves,
@@ -224,16 +224,9 @@ namespace PPPredictor.Core.Calculator
             }
         }
 
-        private string GenerateModifierString(List<string> lsModifiers, PPPMapPool mapPool)
+        private string GenerateModifierString(List<string> lsModifiers)
         {
-            List<string> lsModifiersExculded = new List<string>();
-            if (mapPool.LeaderboardContext == LeaderboardContext.BeatLeaderSCPM)
-            {
-                lsModifiersExculded.Add("SC");
-                lsModifiersExculded.Add("PM");
-            }
-            lsModifiersExculded.Add("NF");
-            return String.Join(",", lsModifiers.Where(x => lsModifiersExculded.All(y => y != x)));
+            return String.Join(",", lsModifiers.Where(x => x != "NF"));
         }
 
         private List<string> ParseModifiers(DataType.BeatSaberEncapsulation.GameplayModifiers gameplayModifiers)

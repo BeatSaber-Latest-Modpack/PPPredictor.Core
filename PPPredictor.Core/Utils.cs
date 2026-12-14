@@ -33,11 +33,21 @@ namespace PPPredictor.Core
 
     public class NetworkUtil
     {
-        internal static async System.Threading.Tasks.Task<T> GetDataAsync<T>(HttpClient client, Leaderboard leaderboard, string callingMethod, string requestUrl, bool doThrow = false) where T : new()
+        private const int MaxRateLimitWaits = 10;
+
+        internal static async System.Threading.Tasks.Task<T> GetDataAsync<T>(HttpClient client, Leaderboard leaderboard, string callingMethod, string requestUrl, bool doThrow = false, bool waitOnRateLimit = false) where T : new()
         {
             try
             {
                 HttpResponseMessage response = await client.GetAsync(requestUrl);
+                for (int i = 0; waitOnRateLimit && (int)response.StatusCode == 429 && i < MaxRateLimitWaits; i++)
+                {
+                    TimeSpan delay = GetRetryDelay(response);
+                    Logging.DebugNetworkPrint($"{leaderboard}Network {callingMethod}: rate limited, waiting {delay.TotalSeconds} seconds", leaderboard);
+                    response.Dispose();
+                    await System.Threading.Tasks.Task.Delay(delay);
+                    response = await client.GetAsync(requestUrl);
+                }
                 Logging.DebugNetworkPrint($"{leaderboard}Network: {response.RequestMessage.RequestUri.ToString()}", leaderboard);
                 if (response.IsSuccessStatusCode)
                 {
@@ -59,6 +69,12 @@ namespace PPPredictor.Core
                 if (doThrow) throw;
             }
             return new T();
+        }
+
+        private static TimeSpan GetRetryDelay(HttpResponseMessage response)
+        {
+            double seconds = response.Headers.RetryAfter?.Delta?.TotalSeconds ?? 10;
+            return TimeSpan.FromSeconds(Math.Min(Math.Max(seconds, 1), 60));
         }
     }
 }

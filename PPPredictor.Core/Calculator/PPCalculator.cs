@@ -158,6 +158,7 @@ namespace PPPredictor.Core.Calculator
                     else {
                         playerscores = await GetRecentScores(userId, hasNoScores ? largePageSize: pageSize, page, mapPool);
                         if (IsCancelled) return;
+                        if (playerscores.Page < 0) return;
                         if (playerscores.Page * playerscores.ItemsPerPage >= playerscores.Total || fetchOnePage)
                         {
                             hasMoreData = false;
@@ -194,7 +195,7 @@ namespace PPPredictor.Core.Calculator
                         dtNewLastScoreSet = scores.TimeSet > dtNewLastScoreSet ? scores.TimeSet : dtNewLastScoreSet;
                     }
                     page++;
-                    await Task.Delay(_leaderboardInfo.TaskDelayValue);
+                    if (hasMoreData) await Task.Delay(_leaderboardInfo.ScorePageDelayValue);
                 }
                 //Update after fetching all data. So when closing while fetching the incomplete data is not saved.
                 if (IsCancelled) return;

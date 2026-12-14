@@ -17,6 +17,7 @@ namespace PPPredictor.Core.DataType.LeaderBoard
         private bool _hasGetRecentScoresFunctionality = true;
         private bool _hasPPToRankFunctionality = false;
         private int _taskDelayValue = 250;
+        private int _scorePageDelayValue = 250;
         private bool _hasOldDotRanking = true;
         private int _pageFetchLimit = 5;
 
@@ -33,6 +34,7 @@ namespace PPPredictor.Core.DataType.LeaderBoard
         public bool HasGetRecentScoresFunctionality { get => _hasGetRecentScoresFunctionality; }
         public bool HasPPToRankFunctionality { get => _hasPPToRankFunctionality; }
         public int TaskDelayValue { get => _taskDelayValue; }
+        public int ScorePageDelayValue { get => _scorePageDelayValue; }
         public bool HasOldDotRanking { get => _hasOldDotRanking; }
         public int PageFetchLimit { get => _pageFetchLimit; }
 
@@ -54,6 +56,8 @@ namespace PPPredictor.Core.DataType.LeaderBoard
             {
                 case Leaderboard.ScoreSaber:
                     _leaderboardIcon = "PPPredictor.Shared.Resources.LeaderBoardLogos.ScoreSaber.png";
+                    _largePageSize = 100;
+                    _scorePageDelayValue = 0;
                     _playerPerPages = 50;
                     _hasOldDotRanking = false;
                     break;
@@ -62,6 +66,7 @@ namespace PPPredictor.Core.DataType.LeaderBoard
                     _largePageSize = 100;
                     _playerPerPages = 50;
                     _taskDelayValue = 1100;
+                    _scorePageDelayValue = 0;
                     break;
                 case Leaderboard.NoLeaderboard:
                     _leaderboardIcon = "PPPredictor.Shared.Resources.LeaderBoardLogos.Empty.png";

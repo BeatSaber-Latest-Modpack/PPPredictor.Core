@@ -41,7 +41,7 @@ namespace PPPredictor.Core.API
 
         public async Task<ScoreSaberPlayerScoreList> GetPlayerScores(string playerId, int? limit, int? page)
         {
-            return await NetworkUtil.GetDataAsync<ScoreSaberPlayerScoreList>(client, DataType.Enums.Leaderboard.ScoreSaber, "GetPlayerScores", $"player/{playerId}/scores?limit={limit}&sort=recent&page={page}&withMetadata=true");
+            return await NetworkUtil.GetDataAsync<ScoreSaberPlayerScoreList>(client, DataType.Enums.Leaderboard.ScoreSaber, "GetPlayerScores", $"player/{playerId}/scores?limit={limit}&sort=recent&page={page}&withMetadata=true", doThrow: true, waitOnRateLimit: true);
         }
     }
 }

@@ -60,7 +60,7 @@ namespace PPPredictor.Core.API
             {
                 requestUrl = $"/player/{userId}/scores?sortBy={sortBy}&order={order}&page={page}&count={count}&eventId={eventId}";
             }
-            return await NetworkUtil.GetDataAsync<BeatLeaderPlayerScoreList>(client, DataType.Enums.Leaderboard.BeatLeader, "GetPlayerScores", requestUrl);
+            return await NetworkUtil.GetDataAsync<BeatLeaderPlayerScoreList>(client, DataType.Enums.Leaderboard.BeatLeader, "GetPlayerScores", requestUrl, doThrow: true, waitOnRateLimit: true);
         }
 
         public async Task<BeatLeaderPlayerList> GetPlayersInLeaderboard(string sortBy, int page, int? count, string order, long leaderboardContextId)

@@ -50,6 +50,25 @@ public class TestNetworkFailures
             client, Leaderboard.AccSaber, "Test", "https://mock.invalid/maps", true));
     }
 
+    [TestMethod]
+    public async Task RateLimitIsWaitedOutWhenRequested()
+    {
+        int calls = 0;
+        using var client = new HttpClient(new StubHandler(() =>
+        {
+            if (++calls > 2) return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"metadata\":{\"total\":7}}") };
+            var limited = new HttpResponseMessage(HttpStatusCode.TooManyRequests);
+            limited.Headers.Add("Retry-After", "1");
+            return limited;
+        }));
+
+        var page = await NetworkUtil.GetDataAsync<BeatLeaderDataTypes.BeatLeaderPlayerScoreList>(
+            client, Leaderboard.BeatLeader, "Test", "https://mock.invalid/scores", doThrow: true, waitOnRateLimit: true);
+
+        Assert.AreEqual(3, calls);
+        Assert.AreEqual(7, page.metadata.total);
+    }
+
     private sealed class StubHandler(Func<HttpResponseMessage> response) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)

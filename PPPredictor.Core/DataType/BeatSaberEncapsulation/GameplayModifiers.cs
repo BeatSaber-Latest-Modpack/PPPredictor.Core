@@ -15,6 +15,8 @@
         public EnergyType energyType = EnergyType.Bar;
         public bool strictAngles = false;
         public bool zenMode = false;
+        public bool betterFasterSong = false;
+        public bool betterSuperFast = false;
 
         public enum SongSpeed
         {

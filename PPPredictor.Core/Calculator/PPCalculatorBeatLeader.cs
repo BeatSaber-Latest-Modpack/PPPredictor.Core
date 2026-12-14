@@ -255,6 +255,8 @@ namespace PPPredictor.Core.Calculator
                 if (gameplayModifiers.energyType == DataType.BeatSaberEncapsulation.GameplayModifiers.EnergyType.Battery) lsModifiers.Add("BE");
                 if (gameplayModifiers.strictAngles) lsModifiers.Add("SA");
                 if (gameplayModifiers.zenMode) lsModifiers.Add("ZM");
+                if (gameplayModifiers.betterFasterSong) lsModifiers.Add("BFS");
+                if (gameplayModifiers.betterSuperFast) lsModifiers.Add("BSF");
                 return lsModifiers;
             }
             catch (Exception ex)
@@ -271,6 +273,8 @@ namespace PPPredictor.Core.Calculator
                 double multiplier = 1;
                 if (mapPool.LeaderboardContext == LeaderboardContext.BeatLeaderSCPM && !(lsModifier.Contains("SC") && lsModifier.Contains("PM"))) return 0;
                 if(mapPool.LeaderboardContext == LeaderboardContext.BeatLeaderNoPauses && levelPaused) return 0;
+                if (mapPool.LeaderboardContext == LeaderboardContext.BeatLeaderBFS && !lsModifier.Contains("BFS")) return 0;
+                if (mapPool.LeaderboardContext == LeaderboardContext.BeatLeaderBSF && !lsModifier.Contains("BSF")) return 0;
                 if(levelFailed) return 0;
                 foreach (string modifier in lsModifier)
                 {
@@ -336,6 +340,8 @@ namespace PPPredictor.Core.Calculator
                 case LeaderboardContext.BeatLeaderNoPauses: return 8;
                 case LeaderboardContext.BeatLeaderGolf: return 16;
                 case LeaderboardContext.BeatLeaderSCPM: return 32;
+                case LeaderboardContext.BeatLeaderBFS: return 32768;
+                case LeaderboardContext.BeatLeaderBSF: return 65536;
                 default: return 0;
             }
         }
@@ -347,6 +353,8 @@ namespace PPPredictor.Core.Calculator
             if (!_dctMapPool.ContainsKey("-3")) _dctMapPool.Add("-3", new PPPMapPool("-3", MapPoolType.Default, $"No pauses", new PPPWeightingInfo(accumulationConstant), 2, new BeatLeaderPPPCurve(), LeaderboardContext.BeatLeaderNoPauses));
             if (!_dctMapPool.ContainsKey("-4")) _dctMapPool.Add("-4", new PPPMapPool("-4", MapPoolType.Default, $"Golf", new PPPWeightingInfo(accumulationConstant), 3, new BeatLeaderPPPCurve(), LeaderboardContext.BeatLeaderGolf));
             if (!_dctMapPool.ContainsKey("-5")) _dctMapPool.Add("-5", new PPPMapPool("-5", MapPoolType.Default, $"SCPM", new PPPWeightingInfo(accumulationConstant), 4, new BeatLeaderPPPCurve(), LeaderboardContext.BeatLeaderSCPM));
+            if (!_dctMapPool.ContainsKey("-6")) _dctMapPool.Add("-6", new PPPMapPool("-6", MapPoolType.Default, $"BFS", new PPPWeightingInfo(accumulationConstant), 5, new BeatLeaderPPPCurve(), LeaderboardContext.BeatLeaderBFS));
+            if (!_dctMapPool.ContainsKey("-7")) _dctMapPool.Add("-7", new PPPMapPool("-7", MapPoolType.Default, $"BSF", new PPPWeightingInfo(accumulationConstant), 6, new BeatLeaderPPPCurve(), LeaderboardContext.BeatLeaderBSF));
 
             //BeatLeaderEventList beatLeaderEventList = await beatleaderapi.GetEvents();
             BeatLeaderEventList beatLeaderEventList = new BeatLeaderEventList();

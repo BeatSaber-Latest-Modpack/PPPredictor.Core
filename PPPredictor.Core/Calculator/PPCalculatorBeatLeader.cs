@@ -18,6 +18,7 @@ namespace PPPredictor.Core.Calculator
         internal static float accumulationConstant = 0.965f;
         private const float accumulationConstantEvent = 0.925f;
         private string _userName = string.Empty;
+        private static readonly HashSet<string> _noModifiersContextAllowed = new HashSet<string> { "DA", "PM", "IF", "BE" };
 
         public PPCalculatorBeatLeader(Dictionary<string, PPPMapPool> dctMapPool, Settings settings) : base(dctMapPool, settings, Leaderboard.BeatLeader) 
         {
@@ -279,7 +280,7 @@ namespace PPPredictor.Core.Calculator
                 foreach (string modifier in lsModifier)
                 {
                     if (!levelFailed && modifier == "NF") continue; //Ignore nofail until the map is actually failed in gameplay and applied
-                    if (mapPool.LeaderboardContext == LeaderboardContext.BeatLeaderNoModifiers && !(modifier == "BE" || modifier == "IF")) return 0;
+                    if (mapPool.LeaderboardContext == LeaderboardContext.BeatLeaderNoModifiers && !_noModifiersContextAllowed.Contains(modifier)) return 0;
                     if(mapPool.LeaderboardContext == LeaderboardContext.BeatLeaderSCPM && (modifier == "SC" || modifier == "PM")) continue;
                     if (ignoreSpeedMultiplier && (modifier == "SF" || modifier == "SS" || modifier == "FS")) continue; //Ignore speed multies and use the precomputed values from backend
                     if(beatMapInfo.BaseStarRating.ModifierValues.TryGetValue(modifier.ToLower(), out double value))

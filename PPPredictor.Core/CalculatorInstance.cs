@@ -18,11 +18,30 @@ namespace PPPredictor.Core
         Dictionary<Leaderboard, PPCalculator> dctCalculator = new Dictionary<Leaderboard, PPCalculator> ();
         public event EventHandler<LoggingMessage> OnMessage;
         private readonly Settings settings;
+        private bool _isDisposed = false;
+
+        public bool IsDisposed => _isDisposed;
 
         public CalculatorInstance(Settings settings)
         {
             this.settings = settings;
-            Logging.OnMessage += (sender, message) => OnMessage?.Invoke(this, message);
+            Logging.OnMessage += Logging_OnMessage;
+        }
+
+        private void Logging_OnMessage(object sender, LoggingMessage message)
+        {
+            OnMessage?.Invoke(this, message);
+        }
+
+        public void Dispose()
+        {
+            if (_isDisposed) return;
+            _isDisposed = true;
+            Logging.OnMessage -= Logging_OnMessage;
+            foreach (var calculator in dctCalculator.Values)
+            {
+                calculator.IsCancelled = true;
+            }
         }
 
         public static async Task<CalculatorInstance> CreateAsync(Settings settings, Dictionary<string, LeaderboardData> dctLeaderboardData, Func<PPPBeatMapInfo, PPPBeatMapInfo> scoreSaberLookUpFunction)

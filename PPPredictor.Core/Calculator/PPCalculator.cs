@@ -21,6 +21,8 @@ namespace PPPredictor.Core.Calculator
 
         public SemaphoreSlim Semaphore => semaphore;
 
+        internal volatile bool IsCancelled = false;
+
         public Settings Settings { set => _settings = value; }
 
         public event EventHandler OnMapPoolRefreshed;
@@ -142,7 +144,7 @@ namespace PPPredictor.Core.Calculator
                 int page = _leaderboardInfo.PlayerScoresFirstPageIndex;
                 List<ShortScore> lsNewScores = new List<ShortScore>();
                 DateTimeOffset dtNewLastScoreSet = new DateTime(2000, 1, 1);
-                while (hasMoreData)
+                while (hasMoreData && !IsCancelled)
                 {
                     //if (mapPool.LsScores == null) mapPool.LsScores = new List<ShortScore>();
                     PPPScoreCollection playerscores = null;
@@ -155,6 +157,7 @@ namespace PPPredictor.Core.Calculator
                     }
                     else {
                         playerscores = await GetRecentScores(userId, hasNoScores ? largePageSize: pageSize, page, mapPool);
+                        if (IsCancelled) return;
                         if (playerscores.Page * playerscores.ItemsPerPage >= playerscores.Total || fetchOnePage)
                         {
                             hasMoreData = false;
@@ -194,6 +197,7 @@ namespace PPPredictor.Core.Calculator
                     await Task.Delay(_leaderboardInfo.TaskDelayValue);
                 }
                 //Update after fetching all data. So when closing while fetching the incomplete data is not saved.
+                if (IsCancelled) return;
                 foreach (ShortScore newScore in lsNewScores)
                 {
                     ShortScore previousScore = mapPool.LsScores.Find(x => x.Searchstring == newScore.Searchstring);

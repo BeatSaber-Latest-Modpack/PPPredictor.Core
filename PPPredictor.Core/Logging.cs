@@ -17,7 +17,14 @@ namespace PPPredictor.Core
 
         internal static void LoadingStatusPrint(Leaderboard leaderboard, string message)
         {
-            OnMessage?.Invoke(null, new LoggingMessage(LoggingMessage.LoggingType.LoadingStatus, leaderboard, message));
+            try
+            {
+                OnMessage?.Invoke(null, new LoggingMessage(LoggingMessage.LoggingType.LoadingStatus, leaderboard, message));
+            }
+            catch (Exception ex)
+            {
+                ErrorPrint($"Loading status display failed: {ex.Message}");
+            }
         }
 
         internal static void DebugNetworkPrint(string message, Leaderboard leaderboard)

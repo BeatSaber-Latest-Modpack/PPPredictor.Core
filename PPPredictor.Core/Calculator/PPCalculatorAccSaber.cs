@@ -295,7 +295,6 @@ namespace PPPredictor.Core.Calculator
             double y1 = weightingInfo.YParameter;
             double x1 = weightingInfo.ZParameter;
             double k = weightingInfo.XParameter;
-            Logging.ErrorPrint($"PPCalculatorAccSaber CalculateWeightMulitplier: {y1} {x1} {k}");
             double x0 = -(Math.Log((1 - y1) / (y1 * Math.Exp(k * x1) - 1)) / k);
             return (1 + Math.Exp(-k * x0)) / (1 + Math.Exp(k * (index - 1 - x0)));
         }
